@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fde8ec">
+<title>공주님께 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fde8ec; --bg2:#fff6ef; --ink:#5a3d3f; --soft:#a8777b;
+    --pink:#f28aa0; --deep:#e0607e; --paper:#fffdf8; --line:#f6d5dc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#f7d9df}
+  body{
+    font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--ink);display:flex;justify-content:center;
+  }
+  .phone{
+    position:relative;width:100%;max-width:440px;height:100dvh;overflow:hidden;
+    background:linear-gradient(170deg,var(--bg1) 0%,var(--bg2) 60%,#fde3e8 100%);
+    box-shadow:0 0 40px rgba(224,96,126,.18);
+  }
+
+  /* ---------- floating hearts ---------- */
+  .hearts{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .heart{
+    position:absolute;bottom:-40px;color:var(--pink);opacity:0;
+    animation:floatUp linear forwards;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
+    10%{opacity:.75}
+    100%{transform:translateY(-110dvh) translateX(var(--drift)) rotate(var(--rot));opacity:0}
+  }
+
+  /* ---------- pages ---------- */
+  .page{
+    position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transform:translateX(40px);
+    transition:opacity .6s ease,transform .6s ease;
+  }
+  .page.active{opacity:1;pointer-events:auto;transform:none}
+  .page.left{transform:translateX(-40px)}
+  .scroll{
+    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:calc(env(safe-area-inset-top) + 28px) 22px 110px;
+  }
+
+  /* ---------- intro / envelope ---------- */
+  #intro .scroll{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px}
+  .to{font-family:"Nanum Pen Script",cursive;font-size:40px;color:var(--deep);margin-bottom:6px;
+      animation:fadeDown 1s ease both}
+  .sub{font-size:14px;color:var(--soft);margin-bottom:34px;animation:fadeDown 1s .2s ease both}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+  .envelope-wrap{position:relative;width:270px;height:190px;margin-top:90px;cursor:pointer;
+                 animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .envelope{position:absolute;inset:0;background:#f7b7c4;border-radius:10px;
+            box-shadow:0 14px 30px rgba(224,96,126,.28)}
+  .env-letter{
+    position:absolute;left:14px;right:14px;top:10px;height:170px;background:var(--paper);
+    border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    transition:transform 1s cubic-bezier(.3,1.4,.5,1) .45s,opacity .3s .3s;z-index:1;opacity:0;
+  }
+  .env-letter img{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid #fbd3dc}
+  .env-letter span{font-family:"Nanum Pen Script",cursive;font-size:24px;color:var(--deep);margin-top:4px}
+  .env-front{
+    position:absolute;inset:0;z-index:2;border-radius:10px;overflow:hidden;
+    background:
+      linear-gradient(to top right,#f5a8b8 50%,transparent 50.5%) left/50% 100% no-repeat,
+      linear-gradient(to top left,#f5a8b8 50%,transparent 50.5%) right/50% 100% no-repeat;
+  }
+  .env-flap{
+    position:absolute;left:0;right:0;top:0;height:120px;z-index:3;transform-origin:top;
+    clip-path:polygon(0 0,100% 0,50% 100%);background:#f09cb0;
+    transition:transform .6s ease,z-index 0s .3s;
+  }
+  .seal{
+    position:absolute;left:50%;top:96px;transform:translate(-50%,-50%);z-index:4;
+    width:46px;height:46px;border-radius:50%;background:var(--deep);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);transition:opacity .3s;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+  .envelope-wrap.open{animation:none}
+  .envelope-wrap.open .seal{opacity:0}
+  .envelope-wrap.open .env-flap{transform:rotateX(180deg);z-index:0}
+  .envelope-wrap.open .env-letter{transform:translateY(-90px);opacity:1}
+  .tap-hint{margin-top:40px;font-size:13px;color:var(--soft);animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  /* ---------- letter paper ---------- */
+  .paper{
+    position:relative;background:var(--paper);border-radius:18px;padding:26px 22px 24px;
+    box-shadow:0 10px 30px rgba(224,96,126,.14);
+    background-image:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);
+    background-position:0 18px;
+  }
+  .paper::before{
+    content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-3deg);
+    width:90px;height:22px;background:rgba(242,138,160,.45);border-radius:3px;
+  }
+  .page-label{font-size:12px;color:var(--soft);letter-spacing:2px;text-align:center;margin-bottom:12px}
+  .hello{font-family:"Nanum Pen Script",cursive;font-size:34px;color:var(--deep);margin-bottom:8px}
+  .ln{
+    font-size:16.5px;line-height:34px;word-break:keep-all;
+    opacity:0;transform:translateY(10px);filter:blur(3px);
+  }
+  .ln.gap{margin-top:12px}
+  .ln b{color:var(--deep);font-weight:normal}
+  .page.active .ln{animation:rise .9s ease forwards;animation-delay:calc(var(--i) * .42s + .3s)}
+  @keyframes rise{to{opacity:1;transform:none;filter:none}}
+  .big{font-family:"Nanum Pen Script",cursive;font-size:30px !important;color:var(--deep)}
+
+  /* ---------- video card ---------- */
+  .polaroid{
+    margin:26px auto 0;background:#fff;padding:10px 10px 14px;border-radius:6px;
+    box-shadow:0 12px 26px rgba(90,61,63,.18);width:100%;
+    opacity:0;transform:rotate(-2deg) translateY(20px);
+  }
+  .polaroid.tilt-r{transform:rotate(2deg) translateY(20px)}
+  .page.active .polaroid{animation:dropIn 1s ease forwards;animation-delay:calc(var(--i) * .42s + .5s)}
+  @keyframes dropIn{to{opacity:1;transform:rotate(var(--tilt,-1.5deg))}}
+  .vid{position:relative;border-radius:4px;overflow:hidden;background:#000;aspect-ratio:16/9}
+  .vid video{width:100%;height:100%;object-fit:cover;display:block}
+  .play{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(90,40,50,.25);border:0;color:#fff;cursor:pointer;font-family:inherit;
+    transition:opacity .3s;
+  }
+  .play .btn{
+    width:64px;height:64px;border-radius:50%;background:rgba(242,138,160,.92);
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    animation:beat 1.2s ease-in-out infinite;box-shadow:0 0 0 0 rgba(242,138,160,.6);
+  }
+  @keyframes beat{
+    0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,138,160,.55)}
+    50%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(242,138,160,0)}
+  }
+  .play small{margin-top:10px;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .vid.playing .play{opacity:0;pointer-events:none}
+  .caption{font-family:"Nanum Pen Script",cursive;font-size:24px;text-align:center;margin-top:8px;color:var(--ink)}
+
+  /* ---------- ending ---------- */
+  #end .scroll{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .hug{
+    width:230px;height:230px;border-radius:50%;object-fit:cover;border:6px solid #fff;
+    box-shadow:0 14px 34px rgba(224,96,126,.3);opacity:0;transform:scale(.6);
+  }
+  #end.active .hug{animation:popIn 1s cubic-bezier(.3,1.5,.5,1) .3s forwards, sway 3s ease-in-out 1.4s infinite}
+  @keyframes popIn{to{opacity:1;transform:scale(1)}}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .love{font-family:"Nanum Pen Script",cursive;font-size:40px;color:var(--deep);margin-top:26px;opacity:0;white-space:nowrap}
+  .love2{font-size:15px;color:var(--soft);margin-top:6px;opacity:0;line-height:1.7}
+  #end.active .love{animation:rise 1s 1.2s ease forwards}
+  #end.active .love2{animation:rise 1s 1.8s ease forwards}
+  .again{
+    margin-top:30px;border:0;background:#fff;color:var(--deep);padding:10px 20px;border-radius:30px;
+    font-family:inherit;font-size:14px;box-shadow:0 4px 12px rgba(224,96,126,.2);opacity:0;cursor:pointer;
+  }
+  #end.active .again{animation:rise 1s 2.4s ease forwards}
+  .burst-btn{font-size:13px;color:var(--soft);margin-top:14px;opacity:0}
+  #end.active .burst-btn{animation:rise 1s 2.6s ease forwards}
+
+  /* ---------- bottom nav ---------- */
+  .nav{
+    position:absolute;left:0;right:0;bottom:0;z-index:5;
+    padding:14px 18px calc(env(safe-area-inset-bottom) + 16px);
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(to top,rgba(253,232,236,.97) 60%,rgba(253,232,236,0));
+    transition:opacity .4s;
+  }
+  .nav.hide{opacity:0;pointer-events:none}
+  .nav button{
+    border:0;background:#fff;color:var(--deep);width:96px;height:42px;border-radius:21px;
+    font-family:inherit;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(224,96,126,.18);
+  }
+  .nav button.primary{background:var(--pink);color:#fff}
+  .nav button:disabled{visibility:hidden}
+  .dots{display:flex;gap:7px}
+  .dots i{width:7px;height:7px;border-radius:4px;background:#f3c2cc;transition:all .35s}
+  .dots i.on{width:20px;background:var(--deep)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="hearts" id="hearts"></div>
+
+  <!-- 0. 봉투 -->
+  <section class="page active" id="intro">
+    <div class="scroll">
+      <div class="to">내 공주님께</div>
+      <div class="sub">전하고 싶은 말이 있어서 편지 썼어요 💌</div>
+      <div class="envelope-wrap" id="envelope">
+        <div class="envelope"></div>
+        <div class="env-letter">
+          <img src="assets/monkeys.jpg" alt="꼭 안고 있는 원숭이 두 마리">
+          <span>미안하고 사랑해</span>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal">♥</div>
+      </div>
+      <div class="tap-hint">봉투를 눌러서 열어줘 ♡</div>
+    </div>
+  </section>
+
+  <!-- 1. 첫 번째 편지 -->
+  <section class="page" id="p1">
+    <div class="scroll">
+      <div class="page-label">— 1 —</div>
+      <div class="paper">
+        <div class="hello ln">사랑하는 공주님에게</div>
+        <p class="ln">공주에게 사랑받는 건</p>
+        <p class="ln">얼마나 귀하고 값진 건데..</p>
+        <p class="ln">너무 당연하게 생각했던 것 같아.</p>
+        <p class="ln gap">공주님은 오늘 못 만나서 속상했는데</p>
+        <p class="ln">아쉬운 티 하나 안 내서 미안해요.. ㅠㅠ</p>
+        <p class="ln gap">나도 절대 아쉽지 않고</p>
+        <p class="ln">슬프지 않았던 게 아니었어..</p>
+        <p class="ln">아쉽고 슬프지만 어쩔 수 없던 일이라서</p>
+        <p class="ln">긍정적으로 받아들이고 싶었는데..</p>
+        <p class="ln">너무 긍정적으로만 생각하려고 하다 보니</p>
+        <p class="ln">과했던 것 같아..</p>
+        <p class="ln gap"><b>나도 공주가 너무 보고 싶었어.. ㅠㅠ</b></p>
+        <p class="ln big">많이 사랑해 내 공주님..</p>
+        <p class="ln gap">다시 한번 미안하고,</p>
+        <p class="ln">공주가 먼저 다가와 줬는데</p>
+        <p class="ln">잠시 시간 가진 것도 미안해.. ㅠㅠ</p>
+      </div>
+      <div class="polaroid ln-v" style="--tilt:-1.5deg">
+        <div class="vid">
+          <video id="v1" src="assets/video1.mp4" poster="assets/poster1.jpg" playsinline preload="metadata"></video>
+          <button class="play" data-v="v1"><div class="btn">▶</div><small>눌러서 보기</small></button>
+        </div>
+        <div class="caption">공주야 사랑해 ♡</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 두 번째 편지 -->
+  <section class="page" id="p2">
+    <div class="scroll">
+      <div class="page-label">— 2 —</div>
+      <div class="paper">
+        <p class="ln big">다시 한번 미안하고..</p>
+        <p class="ln gap">언제나 하고 싶은 말은</p>
+        <p class="ln"><b>너를 많이 사랑해, 나도.</b></p>
+        <p class="ln gap">공주님이</p>
+        <p class="ln">"나 얼마나 사랑해서 보고 싶은데</p>
+        <p class="ln">서운한 거 하나 안 보여주냐"고 했을 때</p>
+        <p class="ln">머리가 띵했어..</p>
+        <p class="ln gap"><b>나도 많이 사랑해.</b></p>
+        <p class="ln">표현 제대로 못 해서 미안해 ㅠㅠ</p>
+      </div>
+      <div class="polaroid tilt-r ln-v" style="--tilt:1.5deg">
+        <div class="vid">
+          <video id="v2" src="assets/video2.mp4" poster="assets/poster2.jpg" playsinline preload="metadata"></video>
+          <button class="play" data-v="v2"><div class="btn">▶</div><small>눌러서 보기</small></button>
+        </div>
+        <div class="caption">공주야 미안해 ㅠㅠ</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 마지막 -->
+  <section class="page" id="end">
+    <div class="scroll">
+      <img class="hug" src="assets/monkeys.jpg" alt="꼭 안고 있는 원숭이 두 마리">
+      <div class="love">사랑해 내 공주님 ♡</div>
+      <div class="love2">앞으로는 아쉬운 것도, 보고 싶은 것도<br>숨기지 않고 다 말할게요</div>
+      <button class="again" id="again">처음부터 다시 읽기</button>
+      <div class="burst-btn">화면을 톡 누르면 하트가 나와요</div>
+    </div>
+  </section>
+
+  <nav class="nav hide" id="nav">
+    <button id="prev">‹ 이전</button>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <button id="next" class="primary">다음 ›</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  const pages = ["intro","p1","p2","end"].map(id=>document.getElementById(id));
+  const nav = document.getElementById("nav");
+  const dots = [...document.querySelectorAll("#dots i")];
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  const heartsBox = document.getElementById("hearts");
+  let cur = 0, busy = false;
+
+  // 줄마다 순서대로 나타나게 번호 매기기
+  pages.forEach(p=>{
+    let i = 0;
+    p.querySelectorAll(".ln, .ln-v").forEach(el=>el.style.setProperty("--i", i++));
+  });
+
+  function pauseAll(){
+    document.querySelectorAll("video").forEach(v=>{ v.pause(); });
+  }
+
+  function go(n){
+    if(busy || n<0 || n>=pages.length || n===cur) return;
+    busy = true;
+    pauseAll();
+    const from = pages[cur], to = pages[n];
+    from.classList.remove("active");
+    from.classList.toggle("left", n>cur);
+    to.classList.remove("left");
+    // 애니메이션 다시 재생되도록 리셋
+    to.querySelectorAll(".ln,.polaroid,.hug,.love,.love2,.again,.burst-btn").forEach(el=>{
+      el.style.animation="none"; void el.offsetWidth; el.style.animation="";
+    });
+    to.querySelector(".scroll").scrollTop = 0;
+    to.classList.add("active");
+    cur = n;
+    nav.classList.toggle("hide", cur===0);
+    dots.forEach((d,i)=>d.classList.toggle("on", i===cur-1));
+    prevBtn.disabled = cur<=1;
+    nextBtn.textContent = cur===2 ? "마지막 ♡" : "다음 ›";
+    nextBtn.disabled = cur===3;
+    if(cur===3) burst(26);
+    setTimeout(()=>busy=false, 650);
+  }
+
+  // 봉투 열기
+  const env = document.getElementById("envelope");
+  env.addEventListener("click", ()=>{
+    if(env.classList.contains("open")) return;
+    env.classList.add("open");
+    burst(14);
+    setTimeout(()=>go(1), 1700);
+  });
+
+  prevBtn.onclick = ()=>go(cur-1);
+  nextBtn.onclick = ()=>go(cur+1);
+  document.getElementById("again").onclick = (e)=>{
+    e.stopPropagation();
+    env.classList.remove("open");
+    go(0);
+  };
+
+  // 영상 재생
+  document.querySelectorAll(".play").forEach(btn=>{
+    const v = document.getElementById(btn.dataset.v);
+    const box = btn.parentElement;
+    btn.addEventListener("click", ()=>{ pauseAll(); v.play(); });
+    v.addEventListener("play", ()=>{ box.classList.add("playing"); v.controls = true; burst(8); });
+    v.addEventListener("pause", ()=>box.classList.remove("playing"));
+    v.addEventListener("ended", ()=>{ box.classList.remove("playing"); v.controls=false; burst(16); });
+  });
+
+  // 좌우 스와이프
+  let sx=0, sy=0;
+  document.addEventListener("touchstart", e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  document.addEventListener("touchend", e=>{
+    if(cur===0) return;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.5){
+      if(dx<0) go(cur+1); else if(cur>1) go(cur-1);
+    }
+  }, {passive:true});
+
+  // 하트
+  const shapes = ["♥","♡","💗","💕","♥"];
+  function heart(x){
+    const h = document.createElement("span");
+    h.className="heart";
+    h.textContent = shapes[Math.floor(Math.random()*shapes.length)];
+    const size = 12+Math.random()*18;
+    h.style.left = (x ?? Math.random()*100) + "%";
+    h.style.fontSize = size+"px";
+    h.style.setProperty("--drift", (Math.random()*80-40)+"px");
+    h.style.setProperty("--rot", (Math.random()*60-30)+"deg");
+    const dur = 6+Math.random()*6;
+    h.style.animationDuration = dur+"s";
+    heartsBox.appendChild(h);
+    setTimeout(()=>h.remove(), dur*1000);
+  }
+  function burst(n){ for(let i=0;i<n;i++) setTimeout(()=>heart(), i*90); }
+  setInterval(()=>heart(), 900);
+  for(let i=0;i<6;i++) setTimeout(()=>heart(), i*300);
+
+  // 마지막 페이지: 톡 누르면 하트 뿜뿜
+  document.getElementById("end").addEventListener("click", e=>{
+    const r = document.getElementById("phone").getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width*100;
+    for(let i=0;i<6;i++) setTimeout(()=>heart(x + (Math.random()*16-8)), i*60);
+  });
+})();
+</script>
+</body>
+</html>
